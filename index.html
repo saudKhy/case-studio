@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case Studio</title>
+<meta name="description" content="Solve market access business cases step by step with Claude, ChatGPT and Gemini.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm consulting workspace, exact and easy to follow
+   IDEA: a case dossier: cover, brief, numbered chapters, then the deck
+   PICTURE: the chapter rail and each chapter's figures
+   COLOUR/TYPE: cobalt strip, white, ink, pale cobalt zones; IBM Plex Sans Arabic + Space Grotesk numbers
+   LAYOUT: top bar, hero upload, then rail + reading column, deck at the end */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0d14,#e8ebf5);--mut:light-dark(#566079,#9aa3bd);--zone:light-dark(#eef2ff,#131a2f);--line:light-dark(#dbe1f2,#263050);--cob:#1240e0;--cob2:light-dark(#1240e0,#7593ff);--red:light-dark(#d02a2a,#ff6b6b);--grn:light-dark(#0f8a5f,#3fd19a);--amb:light-dark(#b06a00,#ffb340);--card:light-dark(#fff,#0f1528)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+.num,.ltr{font-family:"Space Grotesk","IBM Plex Sans Arabic",sans-serif;direction:ltr;unicode-bidi:isolate}
+h1,h2,h3{text-wrap:balance;line-height:1.2}h2{font-size:clamp(24px,3vw,34px);margin:0 0 8px}h3{font-size:19px;margin:22px 0 10px}
+button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--cob2);outline-offset:2px}
+.btn{min-height:46px;padding:0 20px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600}.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.btn.p{background:var(--cob);border-color:var(--cob);color:#fff}.btn:disabled{opacity:.5;cursor:wait}
+.note{font-size:13px;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}th{background:var(--zone);font-size:14px}td.n{text-align:end;font-family:"Space Grotesk",sans-serif;direction:ltr;white-space:nowrap}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:8px}.tw tr:last-child>*{border-bottom:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-weight:600;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.bar{position:sticky;top:0;z-index:20;background:var(--cob);color:#fff}
+.bar .in{max-width:1300px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px max(4vw,14px);flex-wrap:wrap}
+.brand{font-weight:700;font-size:18px;display:flex;align-items:center;gap:10px}.brand i{width:30px;height:30px;border-radius:7px;background:#fff;display:grid;place-items:center;color:var(--cob);font:700 15px "Space Grotesk";font-style:normal}
+.sp{flex:1}.pill{font-size:12px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.16);white-space:nowrap}
+.lang{display:flex;background:rgba(255,255,255,.15);border-radius:8px;padding:3px}.lang button{min-height:38px;min-width:52px;border:0;border-radius:6px;background:none;color:#fff;font-weight:600}.lang button[aria-pressed=true]{background:#fff;color:var(--cob)}
+@media(max-width:640px){.bar .pill{display:none}.brand span{font-size:15px}.bar .in{flex-wrap:nowrap;gap:8px}.lang button{min-width:44px}}
+.mpanel{position:absolute;top:100%;inset-inline-end:max(4vw,14px);width:min(420px,calc(100vw - 28px));background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 24px 60px -20px rgba(0,0,0,.35)}
+.mpanel{max-height:calc(100vh - 80px);overflow:auto}.prov{border-bottom:1px solid var(--line);padding:6px 0 12px;display:grid;gap:6px}.prov input[type=password],.prov input[type=text]{margin:0;padding:8px 10px;font-size:15px}.mpanel select{width:100%;min-height:44px;font:inherit;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.sw{display:flex;gap:12px;align-items:flex-start;padding:10px 0;cursor:pointer;border-bottom:1px solid var(--line)}.sw input{width:22px;height:22px;accent-color:var(--cob);flex:none;margin-top:3px}.sw small{display:block;color:var(--mut);font-size:13px}
+.bar .ghost{text-decoration:none;display:inline-flex;align-items:center;min-height:38px;padding:0 12px;border:1px solid rgba(255,255,255,.4);border-radius:8px;background:none;color:#fff}
+</style>
+<header class="bar"><div class="in">
+<div class="brand"><i>CS</i><span data-t="brand"></span></div>
+<span class="pill" id="model" data-t="modelBest"></span>
+<span class="sp"></span>
+<button class="ghost" id="mbtn" aria-expanded="false" data-t="models"></button>
+<button class="ghost" id="newcase" hidden data-t="newCase"></button>
+<div class="lang" role="group" aria-label="Language"><button data-l="ar" aria-pressed="true">عربي</button><button data-l="en" aria-pressed="false">EN</button></div>
+</div>
+<div class="mpanel" id="mpanel" hidden>
+<h3 data-t="models" style="margin-top:0"></h3>
+<label class="sw"><input type="checkbox" id="pmode"><span><b data-t="panelT"></b><small data-t="panelS"></small></span></label>
+<div id="mlist"></div>
+<div class="call warn" style="font-size:13px" data-t="keyNote"></div>
+<div class="row" style="margin-top:6px"><button class="btn p" id="mclose" data-t="done"></button></div>
+</div></header>
+
+<!-- HERO / UPLOAD -->
+<style>
+.hero{background:linear-gradient(180deg,var(--zone),var(--bg));border-bottom:1px solid var(--line)}
+.hero .in{max-width:1300px;margin:0 auto;padding:clamp(28px,5vw,64px) max(4vw,14px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);align-items:center}
+@media(max-width:860px){.hero .in{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(32px,4.6vw,52px);margin:0 0 14px}.hero p{font-size:17px;color:var(--mut);max-width:560px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}.flow span{display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:500}.flow b{width:22px;height:22px;border-radius:50%;background:var(--cob);color:#fff;display:grid;place-items:center;font:600 12px "Space Grotesk"}
+.upcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 20px 50px -24px rgba(18,64,224,.35)}
+.drop{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:150px;border:2px dashed var(--cob2);border-radius:10px;text-align:center;padding:16px;cursor:pointer;background:var(--zone)}
+.drop.on{background:color-mix(in srgb,var(--cob) 14%,var(--zone))}.drop input{position:absolute;opacity:0;width:1px;height:1px}.drop:focus-within{outline:3px solid var(--cob2)}
+.drop svg{width:38px;height:38px;color:var(--cob2)}
+textarea,input[type=text]{width:100%;font-family:inherit;font-size:16px;line-height:1.6;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.upcard textarea{min-height:90px;margin-top:12px;resize:vertical}.upcard input{margin-top:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.stat{margin-top:12px;font-weight:500;min-height:1.7em}.stat.err{color:var(--red)}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid var(--line);border-top-color:var(--cob2);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px;margin-inline-end:8px}@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+<section class="hero" id="hero"><div class="in">
+<div>
+<h1 data-t="heroT"></h1>
+<p data-t="heroS"></p>
+<div class="flow"><span><b>1</b><x data-t="f1"></x></span><span><b>2</b><x data-t="f2"></x></span><span><b>3</b><x data-t="f3"></x></span><span><b>4</b><x data-t="f4"></x></span></div>
+</div>
+<div class="upcard">
+<label class="drop" id="drop"><input type="file" id="file" accept=".pdf,.txt,.md,image/png,image/jpeg,image/webp">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+<b data-t="drop"></b><span class="note" data-t="dropH"></span><span class="num note" id="fname"></span></label>
+<textarea id="txt" data-tp="paste"></textarea>
+<input type="text" id="ctx" data-tp="notes">
+<div class="row"><button class="btn p" id="go" data-t="start"></button></div>
+<div class="call warn" id="nokey" hidden><span data-t="noKeyH"></span> <button class="btn" style="min-height:36px;margin-inline-start:6px" onclick="document.getElementById('mbtn').click()" data-t="models"></button></div>
+<div class="stat" id="st" role="status"></div>
+</div>
+</div></section>
+
+<!-- WORKSPACE -->
+<style>
+.ws{max-width:1300px;margin:0 auto;padding:24px max(4vw,14px) 120px;display:grid;grid-template-columns:270px minmax(0,1fr);gap:32px}
+@media(max-width:900px){.ws{grid-template-columns:minmax(0,1fr)}}
+.rail{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto}
+.rail h4{margin:0 0 8px;font-size:13px;color:var(--mut)}
+.rail ol{list-style:none;margin:0;padding:0;counter-reset:c}
+.rail a{display:flex;gap:10px;align-items:center;padding:9px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:15px;min-height:44px}
+.rail a:hover{background:var(--zone)}.rail a[aria-current=true]{background:var(--zone);font-weight:700}
+.rail .d{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font:600 12px "Space Grotesk";color:var(--mut)}
+.rail .ok .d{background:var(--grn);border-color:var(--grn);color:#fff}.rail .run .d{border-color:var(--cob2);border-top-color:transparent;animation:sp 1s linear infinite}
+.prog{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin:4px 0 14px}.prog i{display:block;height:100%;background:var(--grn);transition:width .4s}
+@media(max-width:900px){.rail{position:sticky;top:58px;z-index:10;background:var(--bg);max-height:none;padding:8px 0;border-bottom:1px solid var(--line)}.rail h4,.rail .prog{display:none}.rail ol{display:flex;overflow-x:auto;gap:4px}.rail li{flex:none}.rail a{white-space:nowrap}}
+.chap{scroll-margin-top:80px;margin-bottom:40px}
+.chead{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px}.chead .k{flex:none;width:44px;height:44px;border-radius:10px;background:var(--cob);color:#fff;display:grid;place-items:center;font:600 18px "Space Grotesk"}
+.chead p{margin:0;color:var(--mut)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,2.4vw,26px)}
+.empty{text-align:center;padding:28px 16px;background:var(--zone);border-radius:12px;border:1px dashed var(--line)}
+.lock{opacity:.55}
+</style>
+<main class="ws" id="ws" hidden>
+<nav class="rail" aria-label="steps"><h4 data-t="steps"></h4><div class="prog"><i id="pg"></i></div><ol id="rail"></ol></nav>
+<div id="main"></div>
+</main>
+
+<!-- BLOCKS & DECK STYLES -->
+<style>
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}.kp div{background:var(--zone);border-radius:10px;padding:12px 14px}.kp b{display:block;font:600 clamp(20px,2.4vw,26px)/1.15 "Space Grotesk","IBM Plex Sans Arabic";direction:ltr;text-align:start;unicode-bidi:plaintext}.kp span{font-size:13px;color:var(--mut)}
+.call{border-inline-start:4px solid var(--cob2);background:var(--zone);padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0;font-weight:500}[dir=rtl] .call{border-radius:8px 0 0 8px}.call.warn{border-color:var(--amb)}.call.assume{border-color:var(--mut);font-weight:400;font-style:italic}
+.hb .r{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) 84px;gap:10px;align-items:center;margin:7px 0;font-size:14px}.hb .t{height:22px;border-radius:4px;min-width:2px}.hb .v{font-family:"Space Grotesk";direction:ltr;text-align:end}
+@media(max-width:520px){.hb .r{grid-template-columns:minmax(0,110px) minmax(0,1fr) 70px;font-size:13px}}
+.tw,.calc,.hb.box,.kp,.mx,.steps,.tl{margin-block:12px}.box>p:first-child{margin-top:0}
+.calc{border:1px solid var(--line);border-radius:10px;overflow:hidden}.calc div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);align-items:center}.calc div:last-child{border-bottom:0}.calc code{font-family:"Space Grotesk";direction:ltr;text-align:start;font-size:14px;color:var(--mut);overflow-wrap:anywhere}.calc b{font-family:"Space Grotesk";direction:ltr;white-space:nowrap;color:var(--cob2)}
+@media(max-width:600px){.calc div{grid-template-columns:minmax(0,1fr) auto}.calc code{grid-column:1/-1;order:3}}
+.calc .ok{color:var(--grn)}.calc .bad{color:var(--amb);font-size:13px}
+.tg{display:inline-block;padding:1px 10px;border-radius:99px;font-size:13px;font-weight:700}.tg.yes{background:color-mix(in srgb,var(--grn) 18%,transparent);color:var(--grn)}.tg.no{background:color-mix(in srgb,var(--red) 16%,transparent);color:var(--red)}.tg.partial{background:color-mix(in srgb,var(--amb) 18%,transparent);color:var(--amb)}
+.mx{display:grid;grid-template-columns:52px repeat(3,minmax(0,1fr));gap:4px;font-size:13px}.mx .c{min-height:70px;border-radius:6px;padding:6px;display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start}.mx .h{display:grid;place-items:center;color:var(--mut);font-weight:600;text-align:center}.mx .dt{background:var(--cob);color:#fff;border-radius:99px;padding:0 8px;font-weight:700}
+.tl{list-style:none;margin:0;padding:0;border-inline-start:3px solid var(--cob2)}.tl li{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;padding:8px 0;padding-inline-start:18px;position:relative}.tl li::before{content:"";position:absolute;inset-inline-start:-9px;top:15px;width:15px;height:15px;border-radius:50%;background:var(--bg);border:3px solid var(--cob2)}.tl li.m::before{background:var(--cob2)}.tl .w{font-weight:700}
+details.qa{border:1px solid var(--line);border-radius:8px;margin:8px 0}details.qa summary{padding:12px 14px;cursor:pointer;font-weight:600;min-height:44px}details.qa>div{padding:0 14px 14px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:8px}.steps li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;background:var(--zone);border-radius:10px;padding:12px}.steps li::before{content:counter(s);width:30px;height:30px;border-radius:50%;background:var(--cob);color:#fff;display:grid;place-items:center;font:600 14px "Space Grotesk"}.steps b{display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips span{padding:6px 12px;border-radius:99px;background:var(--zone);font-size:14px}.chips span b{color:var(--cob2)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.tip{display:flex;gap:10px;background:color-mix(in srgb,var(--amb) 12%,transparent);border-radius:10px;padding:12px 14px;margin-top:14px}.tip b{color:var(--amb);flex:none}
+/* chat */
+.chat{margin-top:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden}.chat[hidden]{display:none}
+.msgs{max-height:420px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--zone)}
+.m{max-width:90%;padding:9px 13px;border-radius:12px;white-space:pre-wrap;line-height:1.65;font-size:15px}.m.u{align-self:flex-start;background:var(--cob);color:#fff}.m.a{align-self:flex-end;background:var(--card);border:1px solid var(--line)}
+.qc{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px 0}.qc button{min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font-size:13px}
+.cin{display:flex;gap:8px;padding:10px 12px}.cin textarea{min-height:46px;max-height:140px;flex:1;resize:vertical}
+/* deck */
+.deckbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.deck{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;padding-bottom:8px}.deck>.sl{flex:0 0 100%;scroll-snap-align:center}
+.sl{aspect-ratio:16/9;container-type:inline-size;background:#fff;color:#0b0d14;border-radius:10px;border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column;position:relative;box-shadow:0 18px 40px -26px rgba(0,0,0,.4)}
+.sl .sh{padding:3.2cqw 4.4cqw 1.4cqw}.sl .sh h5{margin:0;font-size:3.1cqw;line-height:1.2;color:#0b0d14}.sl .sh small{display:block;color:#1240e0;font-weight:700;font-size:1.4cqw;margin-bottom:.6cqw}
+.sl .sb{flex:1;padding:0 4.4cqw 3cqw;font-size:1.75cqw;line-height:1.5;display:flex;flex-direction:column;gap:1.4cqw;min-height:0}
+.sl ul{margin:0;padding-inline-start:2.6cqw}.sl li{margin:.5cqw 0}
+.sl .sk{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:1.4cqw}.sl .sk div{background:#eef2ff;border-radius:1cqw;padding:1.6cqw}.sl .sk b{display:block;font:600 3.4cqw/1.1 "Space Grotesk","IBM Plex Sans Arabic";color:#1240e0;direction:ltr;unicode-bidi:plaintext;text-align:start}.sl .sk span{font-size:1.4cqw;color:#566079}
+.sl table{font-size:1.45cqw}.sl th,.sl td{padding:.7cqw 1cqw;border-color:#dbe1f2}.sl th{background:#eef2ff}
+.sl .two{display:grid;grid-template-columns:1fr 1fr;gap:2.4cqw}.sl .two h6{margin:0 0 .6cqw;font-size:1.9cqw;color:#1240e0}
+.sl.title{background:#1240e0;color:#fff;justify-content:center;padding:6cqw}.sl.title h5{font-size:4.8cqw;margin:0 0 1.6cqw;color:#fff;line-height:1.1}.sl.title p{font-size:2.1cqw;margin:0;opacity:.85}
+.sl .hb .r{grid-template-columns:minmax(0,22cqw) minmax(0,1fr) 10cqw;font-size:1.45cqw;margin:.6cqw 0;gap:1cqw}.sl .hb .t{height:2.4cqw}
+.sl .tl li{grid-template-columns:14cqw minmax(0,1fr);font-size:1.5cqw;padding:.6cqw 0;padding-inline-start:2.4cqw}.sl .tl li::before{width:1.6cqw;height:1.6cqw;top:1.1cqw;inset-inline-start:-1cqw;border-width:.35cqw}.sl .tl{border-width:.35cqw;border-color:#1240e0}
+.sl .quote{font-size:2.6cqw;font-weight:600;line-height:1.35;color:#1240e0;margin:auto 0}
+.sl .pn{position:absolute;bottom:1.4cqw;inset-inline-end:2.4cqw;font:500 1.2cqw "Space Grotesk";color:#8a94ad}.sl .strip{position:absolute;top:0;inset-inline:0;height:.7cqw;background:#1240e0}
+.bridge{margin-top:16px;border:1px dashed var(--line);border-radius:10px;padding:4px 14px}.bridge>summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.ext2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}.ext2 label{font-weight:600;font-size:14px}.ext2 textarea{min-height:120px;margin-top:4px;font-weight:400}@media(max-width:700px){.ext2{grid-template-columns:minmax(0,1fr)}}
+.pv{min-height:140px;font-size:13px;direction:ltr;text-align:left}.panel-n{margin-top:14px;background:var(--zone)}
+.notes{background:var(--zone);border-radius:10px;padding:12px 16px;margin-top:10px;white-space:pre-wrap}
+.sl:fullscreen{border-radius:0;border:0}
+</style>
+
+<footer class="note" style="max-width:1300px;margin:0 auto;padding:20px max(4vw,14px) 40px;border-top:1px solid var(--line)" data-t="foot"></footer>
+
+<script>
+{
+const T={
+ar:{brand:'استوديو الكيسات · Case Studio',modelBest:'Claude + ChatGPT + Gemini',newCase:'كيس جديد',heroT:'ارفع الكيس، ونحلّه سوا خطوة بخطوة',heroS:'أول شي نظرة عامة واضحة: وش الكيس، وش المطلوب منك، ووش تسوي. بعدها نحلل كل قسم بالتفصيل ونتناقش فيه، وفي الأخير نبني العرض التقديمي.',f1:'نظرة عامة',f2:'تحليل قسم قسم',f3:'نقاش',f4:'العرض التقديمي',drop:'ارفع ملف الكيس',dropH:'PDF أو صورة أو ملف نصي، أو اسحبه هنا',paste:'أو الصق نص الكيس هنا…',notes:'ملاحظات (اختياري): الشركة، الدولة، مدة العرض…',start:'ابدأ: أعطني نظرة عامة',steps:'خطوات الحل',overview:'نظرة عامة على الكيس',ovS:'وش الكيس، ووش المطلوب، ووش تسوي',deck:'العرض التقديمي',deckS:'يتبنى من نتائج كل الأقسام',analyze:'حلّل هذا القسم',re:'أعد التحليل',discuss:'ناقش هذا القسم',hideChat:'إخفاء النقاش',next:'انتقل للقسم التالي',translate:'ترجم هذا المحتوى للعربي',needPrev:'حلّل الأقسام اللي قبله أول، أو اضغط وحلّله الحين.',noAI:'أضف مفتاح API واحد على الأقل من زر «النماذج» فوق.',net:'ما قدرت أتصل بالخدمة. تأكد من الإنترنت ومن صحة المفتاح.',keyNote:'المفاتيح تنحفظ في هذا المتصفح بس، وما تنرسل إلا للشركة صاحبة النموذج. لا تستخدم الصفحة على جهاز مشترك. الاستخدام يُحسب على حساب API حقك.',noKeyH:'عشان يشتغل الحل، أضف مفتاح API واحد على الأقل (Claude أو ChatGPT أو Gemini).',readErr:'ما قدرت أقرأ الملف. الصق نص الكيس بدال.',needCase:'ارفع ملف الكيس أو الصق نصه أول.',reading:'قاعد أقرأ الملف…',ready:'جاهز. اضغط «ابدأ».',working:'قاعد أحلل وأحسب الأرقام…',writing:'قاعد أكتب',chars:'حرف',err:'صار خطأ. جرّب مرة ثانية.',rate:'وصلت الحد المؤقت. جرّب بعد دقائق.',grant:'لازم توافق على السماح للصفحة تستخدم Claude.',
+what:'وش الكيس؟',req:'وش المطلوب منك؟',deliv:'المخرج النهائي',format:'الشكل',dur:'المدة',aud:'الجمهور',keyData:'أهم أرقام الكيس',todo:'وش تسوي: خطة الحل',traps:'انتبه لهالنقاط',gloss:'مصطلحات الكيس',term:'المصطلح',meaning:'المعنى',secPlan:'الأقسام اللي بنحللها',startS:'ابدأ القسم الأول',task:'المهمة',detail:'التفصيل',
+forDeck:'وش ينقال في العرض',tip:'نصيحة للمقابلة',asm:'افتراض',build:'ابنِ العرض التقديمي',rebuild:'أعد بناء العرض',pptx:'نزّل PowerPoint',full:'ملء الشاشة',notesB:'ملاحظات المتحدث',prev:'السابق',nextS:'التالي',deckWarn:'ما خلصت كل الأقسام. تقدر تبني العرض الحين، بس الأفضل تكمل التحليل أول.',noDl:'التنزيل ما يشتغل هنا.',dlOk:'تم تجهيز الملف.',
+q1:'اشرح لي هذا القسم ببساطة',q2:'وش الأسئلة المتوقعة من اللجنة؟',q3:'اختبرني بسؤال صعب',q4:'وش أضعف نقطة هنا؟',ask:'اكتب سؤالك…',send:'إرسال',chatHi:'اسألني أي شي عن هذا القسم، أو خلني أختبرك كأني اللجنة.',
+low:'منخفض',mid:'متوسط',high:'عالي',prob:'العمود = الاحتمال، الصف = الأثر',yes:'ممكن',no:'غير ممكن',partial:'جزئياً',foot:'التحليل يعتمد على نص الكيس وافتراضات مكتوبة بوضوح. راجع كل افتراض قبل العرض. الكيس والمفاتيح محفوظة في متصفحك فقط.',confirmNew:'تبدأ كيس جديد؟ الكيس الحالي بينحذف.',models:'النماذج',panelT:'وضع اللجنة (Panel)',panelS:'كل نموذج عنده مفتاح يحل لحاله، وبعدين رئيس اللجنة يقارن الحلول ويطلع أفضل حل موحّد. أدق، بس أبطأ وأغلى.',extT:'ChatGPT و Gemini',extS:'ما يقدر موقع داخل Claude يسجّل دخول لحساباتك في ChatGPT أو Gemini أو يتصل فيهم. الحل: داخل كل قسم فيه «جسر» تنسخ منه البرومبت وتلصقه عندهم، وترجع تلصق جوابهم هنا، والصفحة تدمج الكل في حل واحد.',done:'تم',bridge:'لصق جواب يدوي من ChatGPT أو Gemini',bridgeS:'لو ما عندك مفتاح API لأحدهم: انسخ البرومبت، الصقه في ChatGPT أو Gemini من حسابك العادي، وارجع الصق الجواب هنا. الصفحة تدمجه مع باقي الحلول.',copyP:'انسخ البرومبت',copied:'تم النسخ',copyFail:'ما قدرت أنسخ. ظلّل البرومبت وانسخه يدوياً.',showP:'اعرض البرومبت',gptA:'جواب ChatGPT',gemA:'جواب Gemini',pasteH:'الصق الجواب هنا…',merge:'ادمج كل الأجوبة في حل واحد',panelN:'كيف اتفقت اللجنة',agreed:'نقاط اتفاق',disagreed:'نقاط خلاف وكيف انحلت',srcs:'مصادر الحل',drafting:'مسودات',synth:'قاعد أدمج المسودات…',yesB:'نعم',noB:'إلغاء'},
+en:{brand:'Case Studio · استوديو الكيسات',modelBest:'Claude + ChatGPT + Gemini',newCase:'New case',heroT:'Upload a case and solve it together, step by step',heroS:'First a clear overview: what the case is, what is asked of you, and what to do. Then we analyze each section in depth and discuss it, and finally build the presentation.',f1:'Overview',f2:'Section by section',f3:'Discussion',f4:'Presentation',drop:'Upload the case file',dropH:'PDF, image or text file, or drop it here',paste:'Or paste the case text here…',notes:'Notes (optional): company, country, presentation length…',start:'Start: give me the overview',steps:'Solution steps',overview:'Case overview',ovS:'What the case is, what is asked, what to do',deck:'Presentation',deckS:'Built from every section’s results',analyze:'Analyze this section',re:'Re-analyze',discuss:'Discuss this section',hideChat:'Hide discussion',next:'Go to next section',translate:'Translate this content to English',needPrev:'Analyze the earlier sections first, or analyze this one now.',noAI:'Add at least one API key from the “Models” button at the top.',net:'Could not reach the service. Check your connection and the key.',keyNote:'Keys are stored in this browser only and sent only to the model provider. Do not use this page on a shared device. Usage is billed to your API account.',noKeyH:'To solve cases, add at least one API key (Claude, ChatGPT or Gemini).',readErr:'Could not read the file. Paste the case text instead.',needCase:'Upload the case file or paste its text first.',reading:'Reading the file…',ready:'Ready. Press “Start”.',working:'Analyzing and computing the numbers…',writing:'Writing',chars:'chars',err:'Something went wrong. Try again.',rate:'Temporary limit reached. Try again in a few minutes.',grant:'Allow this page to use Claude to continue.',
+what:'What is the case?',req:'What is asked of you?',deliv:'Final deliverable',format:'Format',dur:'Duration',aud:'Audience',keyData:'Key case data',todo:'What to do: solution plan',traps:'Watch out for',gloss:'Case glossary',term:'Term',meaning:'Meaning',secPlan:'Sections we will analyze',startS:'Start the first section',task:'Task',detail:'Detail',
+forDeck:'What goes in the presentation',tip:'Interview tip',asm:'Assumption',build:'Build the presentation',rebuild:'Rebuild the presentation',pptx:'Download PowerPoint',full:'Full screen',notesB:'Speaker notes',prev:'Previous',nextS:'Next',deckWarn:'Not all sections are done. You can build now, but finishing the analysis first is better.',noDl:'Downloads are not available here.',dlOk:'File ready.',
+q1:'Explain this section simply',q2:'What will the panel ask?',q3:'Test me with a hard question',q4:'What is the weakest point here?',ask:'Type your question…',send:'Send',chatHi:'Ask me anything about this section, or let me test you like the panel.',
+low:'Low',mid:'Medium',high:'High',prob:'Column = probability, row = impact',yes:'Feasible',no:'Not feasible',partial:'Partly',foot:'Analysis relies on the case text and clearly stated assumptions. Check every assumption before presenting. The case and your keys are stored in this browser only.',confirmNew:'Start a new case? The current one will be removed.',models:'Models',panelT:'Panel mode',panelS:'Every model with a key solves independently, then the panel chair compares the drafts and writes one best answer. More accurate, slower and costlier.',extT:'ChatGPT and Gemini',extS:'A page inside Claude cannot sign in to your ChatGPT or Gemini accounts or call them. Instead, each section has a “bridge”: copy the prompt, paste it there, paste their answer back here, and the page merges everything into one answer.',done:'Done',bridge:'Paste an answer manually from ChatGPT or Gemini',bridgeS:'No API key for one of them? Copy the prompt, paste it into ChatGPT or Gemini in your normal account, and paste the answer back here. The page merges it with the other answers.',copyP:'Copy prompt',copied:'Copied',copyFail:'Could not copy. Select the prompt and copy it manually.',showP:'Show prompt',gptA:'ChatGPT answer',gemA:'Gemini answer',pasteH:'Paste the answer here…',merge:'Merge all answers into one',panelN:'How the panel agreed',agreed:'Agreed',disagreed:'Disagreements and resolution',srcs:'Sources used',drafting:'Drafts',synth:'Merging the drafts…',yesB:'Yes',noB:'Cancel'}};
+let L='ar';try{L=localStorage.getItem('cs.lang')||'ar'}catch(e){}
+const $=id=>document.getElementById(id),t=k=>T[L][k]||k;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const A=v=>Array.isArray(v)?v:[],fmt=(n,d=0)=>(+n).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+let ws=null,mApplied='';try{ws=JSON.parse(localStorage.getItem('cs.ws')||'null')}catch(e){}
+const save=()=>{try{localStorage.setItem('cs.ws',JSON.stringify(ws))}catch(e){}};
+
+/* ---------- calc tool (no eval) ---------- */
+function evalExpr(src){const s=String(src).replace(/,/g,''),tk=s.match(/\d*\.?\d+(?:e[+-]?\d+)?|[-+*/()^%]/gi);if(!tk||tk.join('').length!==s.replace(/\s/g,'').length)throw new Error('Use only numbers and + - * / ^ % ( )');let i=0;
+const ex=()=>{let v=te();while(tk[i]==='+'||tk[i]==='-'){const o=tk[i++],r=te();v=o==='+'?v+r:v-r}return v},te=()=>{let v=fa();while(tk[i]==='*'||tk[i]==='/'||tk[i]==='%'){const o=tk[i++],r=fa();v=o==='*'?v*r:o==='/'?v/r:v%r}return v},fa=()=>{const b=un();if(tk[i]==='^'){i++;return b**fa()}return b},un=()=>{if(tk[i]==='-'){i++;return -un()}if(tk[i]==='+'){i++;return un()}if(tk[i]==='('){i++;const v=ex();if(tk[i++]!==')')throw new Error('Missing )');return v}const n=parseFloat(tk[i++]);if(isNaN(n))throw new Error('Bad number');return n};
+const v=ex();if(i<tk.length)throw new Error('Unexpected '+tk[i]);return v}
+
+/* ---------- AI ---------- */
+const LANGRULE={ar:'Write all human-readable text in clear professional Arabic (Saudi-friendly, easy to follow). Bilingual terms: the first time a technical term appears in a block, write Arabic then English in parentheses, e.g. «السعر الصافي (Net Price)», «تحليل أثر الميزانية (Budget Impact)». Keep acronyms (CIF, SFDA, NUPCO, BIM, ICER, QALY, KPI) in English. Use Western digits.',
+en:'Write all human-readable text in clear professional English. Bilingual terms: the first time a key technical term appears in a block, add the Arabic in parentheses, e.g. "Net price (السعر الصافي)". Use Western digits.'};
+const METHOD=`Method used by this candidate (apply what fits the section):
+MARKET: patient pool = prevalence/incidence × population (show calc; state diagnosis/treatment assumptions); split by competitor share; uptake per year with switching sources; monthly/annual cost per patient at list (CIF) and net after tender discounts; total market list & net; competitive reading; one-sentence value proposition; positioning waves starting with a beachhead segment.
+PRICING: convert every price to local currency with the case's rates (EUR→USD→SAR at 3.75 unless stated). Compare lowest reference price, median and country of origin with the company floor; flag gaps and upcoming reference changes (timing). Minimum tender price protecting the net trigger = trigger ÷ (1 − distributor commission) (state assumption). Evaluate premium/parity/discount as feasible or not. SFDA negotiation arguments + fallback (internal floor exception, GCC referencing impact). Recommended list, opening tender and walk-away price; compare max discount with competitors' tender discount.
+REIMBURSEMENT: payer value drivers → product status → strategic imperative; access ambition (population, time, price); prioritized Saudi accounts (KFSH&RC, NGHA via CDES/CPTC, MODA via local P&T then MSD HTA/CPTC, MOH via central formulary/CNHI and NUPCO unified tender, universities/private) with why, priority 1–3 and listing timeline; payer value message.
+RISKS: regulatory, financial, competitive risks with probability 1–3, impact 1–3, mitigation; opportunities; best/base/worst scenarios.
+PLAN: 12-month roadmap with dated months and milestones; budget items (local currency); KPIs with targets and timing.
+VALUE STORY: six moves: target population → benefit → consequences (clinical, QoL, cost; separate cash from capacity savings) → uncertainty → proposed conditions → specific request; one message per audience (P&T, finance, procurement/NUPCO, clusters/CNHI, SFDA); 30-second pitch; payer objections with answers.
+BUDGET IMPACT: world without vs with the product per year (patients, spend, difference, offsets, net), inputs with source, cash vs capacity caveat. BIA answers "can we afford it", CEA answers "is it worth it".
+COST-EFFECTIVENESS: transparent ICER vs main comparator (incremental cost per patient-year, offsets, incremental QALYs), compare with SAR 50,000–75,000/QALY reference cited in SFDA economic evaluation guidance (reference, not a hard rule), verdict, drivers, break-even on the most uncertain input. Label illustrative assumptions.
+VBC: payer uncertainty (budget vs outcomes) and company constraint (list price locked by reference pricing/floor); principles: list price kept, company carries risk via payback, confidential. Golden rule: budget problem → financial-based (price-volume, revenue/budget cap, patient cost cap, free initiation, indication price, portfolio, confidential rebate); real outcome dispute with routinely measured endpoint → outcomes-based (outcomes guarantee/P4P, conditional continuation, CED). Check effective net after paybacks stays ≥ net trigger. Saudi challenges: data/registries, legal/confidentiality, execution cost, third party, payback mechanism, annual budgets, PDPL.
+General: never invent case data; when missing, make a reasonable assumption and label it. Write every calculation as an explicit formula with numbers (+ - × ÷ ^ parentheses) and double-check the arithmetic; the page re-computes every formula. Explain the WHY like a coach.`;
+const BLOCKS=`Blocks you may use (array "blocks", in a logical teaching order, 6–14 blocks):
+{"t":"text","title":"","body":""}
+{"t":"list","title":"","items":[""],"ordered":false}
+{"t":"kpis","items":[{"label":"","value":""}]}
+{"t":"calc","title":"","steps":[{"label":"","formula":"20,000,000 × 5 ÷ 100,000","result":"1,000"}]}
+{"t":"table","title":"","columns":[""],"rows":[[""]],"num":[1,2]}   (num = indexes of numeric columns)
+{"t":"bars","title":"","unit":"","bars":[{"label":"","value":0,"kind":"ours|competitor|reference|threshold|neutral"}]}
+{"t":"scenarios","title":"","items":[{"name":"","verdict":"yes|no|partial","detail":""}]}
+{"t":"matrix","title":"","items":[{"label":"","prob":1,"impact":1}]}
+{"t":"timeline","title":"","items":[{"when":"","what":"","milestone":true}]}
+{"t":"steps","title":"","items":[{"title":"","detail":""}]}
+{"t":"qa","title":"","items":[{"q":"","a":""}]}
+{"t":"callout","tone":"key|warn|assume","body":""}`;
+const PROV={anthropic:{n:'Claude',def:'claude-fable-5-2',key:'https://console.anthropic.com/settings/keys'},openai:{n:'ChatGPT',def:'gpt-6-astra',key:'https://platform.openai.com/api-keys'},gemini:{n:'Gemini',def:'gemini-pro-latest',key:'https://aistudio.google.com/apikey'}};
+let keys={};try{keys=JSON.parse(localStorage.getItem('cs.keys')||'{}')}catch(e){}
+const saveKeys=()=>{try{localStorage.setItem('cs.keys',JSON.stringify(keys))}catch(e){}};
+function parseJ(txt){let s=String(txt).trim().replace(/^```(?:json)?/i,'').replace(/```$/,'');const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a<0||b<a)throw new Error('nojson');return JSON.parse(s.slice(a,b+1))}
+const b64=bl=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(bl)});
+async function readSSE(resp,on){const rd=resp.body.getReader(),dec=new TextDecoder();let buf='';for(;;){const {value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith('data:'))continue;const d=line.slice(5).trim();if(!d||d==='[DONE]')continue;try{on(JSON.parse(d))}catch(e){if(e&&e.code)throw e}}}}
+async function apiErr(r,p){let m=r.status+'';try{const j=await r.json();m=j.error?.message||j.error?.status||JSON.stringify(j).slice(0,200)}catch(e){}return {code:'api',message:`${PROV[p].n}: ${m}`}}
+async function callLLM(p,msgs,onText,imgs){const k=keys[p];if(!k)throw{code:'noai'};const model=cfg.prov[p]?.model||PROV[p].def;let acc='';const push=x=>{if(x){acc+=x;onText&&onText({text:acc})}};
+const im=[];for(const bl of A(imgs))im.push({mt:bl.type||'image/png',d:await b64(bl)});
+if(p==='anthropic'){const m=msgs.map((x,i)=>({role:x.role,content:i===0&&im.length?[...im.map(q=>({type:'image',source:{type:'base64',media_type:q.mt,data:q.d}})),{type:'text',text:x.content}]:x.content}));
+const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,max_tokens:32000,stream:true,messages:m})});
+if(!r.ok)throw await apiErr(r,p);await readSSE(r,e=>{if(e.type==='content_block_delta'&&e.delta?.type==='text_delta')push(e.delta.text);if(e.type==='error')throw{code:'api',message:'Claude: '+(e.error?.message||'error')}})}
+else if(p==='openai'){const input=msgs.map((x,i)=>i===0&&im.length?{role:'user',content:[{type:'input_text',text:x.content},...im.map(q=>({type:'input_image',image_url:`data:${q.mt};base64,${q.d}`}))]}:{role:x.role,content:x.content});
+const r=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+k},body:JSON.stringify({model,input,stream:true,reasoning:{effort:'high'}})});
+if(!r.ok)throw await apiErr(r,p);await readSSE(r,e=>{if(e.type==='response.output_text.delta')push(e.delta);if(e.type==='error'||e.type==='response.failed')throw{code:'api',message:'ChatGPT: '+(e.error?.message||e.response?.error?.message||'error')}})}
+else{const contents=msgs.map((x,i)=>({role:x.role==='assistant'?'model':'user',parts:[{text:x.content},...(i===0?im.map(q=>({inline_data:{mime_type:q.mt,data:q.d}})):[])]}));
+const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents})});
+if(!r.ok)throw await apiErr(r,p);await readSSE(r,e=>{for(const pt of A(e.candidates?.[0]?.content?.parts))if(!pt.thought)push(pt.text)})}
+if(!acc.trim())throw{code:'api',message:PROV[p].n+': empty answer'};return acc}
+const avail=()=>Object.keys(PROV).filter(p=>keys[p]&&cfg.prov[p]?.on!==false);
+const chair=()=>{const a=avail();return a.includes(cfg.chair)?cfg.chair:a[0]};
+async function ask(input,{onText,json=true,imgs,model}={}){const p=model||chair();if(!p)throw{code:'noai'};const msgs=typeof input==='string'?[{role:'user',content:input}]:input;
+const txt=await callLLM(p,msgs,onText,imgs);if(!json)return txt;try{return parseJ(txt)}catch(e){const t2=await callLLM(p,[...msgs,{role:'assistant',content:txt},{role:'user',content:'That was not valid JSON. Return ONLY the complete valid JSON object, nothing else.'}]);return parseJ(t2)}}
+const errMsg=e=>e?.code==='api'?String(e.message).slice(0,300):e?.message==='Failed to fetch'?t('net'):e?.code==='noai'?t('noAI'):e?.code==='rate_limited'?t('rate'):e?.code==='not_granted'?t('grant'):t('err');
+
+/* ---------- reading the case ---------- */
+let caseText='',caseImgs=[];const st=$('st');const say=(m,er)=>{st.className='stat'+(er?' err':'');st.innerHTML=m};
+const loadScript=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+const PJ='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+async function readFile(f){caseText='';caseImgs=[];$('fname').textContent=f.name;say('<span class="spin"></span>'+t('reading'));
+try{if(f.type.startsWith('image/'))caseImgs=[f];
+else if(/\.pdf$/i.test(f.name)||f.type==='application/pdf'){await loadScript(PJ+'pdf.min.js');const P=window.pdfjsLib;P.GlobalWorkerOptions.workerSrc=PJ+'pdf.worker.min.js';const d=await P.getDocument({data:await f.arrayBuffer()}).promise;
+for(let p=1;p<=Math.min(d.numPages,40);p++){const c=await(await d.getPage(p)).getTextContent();caseText+=c.items.map(x=>x.str+(x.hasEOL?'\n':' ')).join('')+'\n\n'}
+if(caseText.trim().length<300)for(let p=1;p<=Math.min(d.numPages,5);p++){const pg=await d.getPage(p),vp=pg.getViewport({scale:1.6}),cv=document.createElement('canvas');cv.width=vp.width;cv.height=vp.height;await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise;caseImgs.push(await new Promise(r=>cv.toBlob(r,'image/png')))}}
+else caseText=await f.text();say(t('ready'))}catch(e){say(t('readErr'),1)}}
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(f)readFile(f)});
+const dr=$('drop');['dragenter','dragover'].forEach(v=>dr.addEventListener(v,e=>{e.preventDefault();dr.classList.add('on')}));['dragleave','drop'].forEach(v=>dr.addEventListener(v,e=>{e.preventDefault();dr.classList.remove('on')}));dr.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)readFile(f)});
+
+/* ---------- overview ---------- */
+const OV_SCHEMA=`{"title":"short case title","one_liner":"the case in one sentence","context":["3-6 bullets: situation, product, market, constraints"],"required":[{"task":"","detail":"what exactly must be answered"}],"deliverable":{"format":"","duration":"","audience":""},"key_data":[{"label":"","value":""}],"todo":[{"title":"","detail":""}],"traps":["tricky points, conflicts in the numbers, things candidates miss"],"glossary":[{"ar":"","en":"","meaning":""}],"sections":[{"id":"short-ascii-id","title_ar":"","title_en":"","question":"what this section must answer"}]}`;
+async function startCase(text,notes){ws={lang:L,text:text.slice(0,60000),notes:notes||'',ov:{},secs:[],c:{},chat:{},deck:{},done:{}};
+showWS();renderAll();runOverview()}
+function ovPrompt(){return `You are a senior Saudi market access manager and interview coach. A candidate uploaded this business case. Produce a clear OVERVIEW so they understand the case before solving it: what it is, exactly what is asked, the deliverable, the key data, a step-by-step plan of what to do, traps, and a glossary. Then propose the analysis sections: first one section per required task in the case's order, then add (if relevant to a pricing/access case) "Value Story", "Budget Impact", "Cost-Effectiveness" and "Value-Based Contracting" as separate sections. 6–11 sections total.
+${LANGRULE[L]} (section titles: give both title_ar and title_en.)
+${METHOD}
+Return ONLY JSON: ${OV_SCHEMA}
+Candidate notes: ${ws.notes||'none'}
+=== CASE ===
+${ws.text||'(see attached images)'}`}
+async function runOverview(){const id='ov';setRun(id,true);renderChap(id);
+try{const j=await panelAsk(id,ovPrompt());
+ws.ov[L]=j;ws.secs=A(j.sections).map((s,i)=>({id:(String(s.id||'s').replace(/[^a-z0-9-]/gi,'')||'s')+'-'+i,ar:s.title_ar,en:s.title_en,q:s.question}));ws.done.ov=1;save()}
+catch(e){ws.err=ws.err||{};ws.err[id]=errMsg(e)}
+setRun(id,false);renderAll()}
+
+/* ---------- section analysis ---------- */
+const SEC_SCHEMA=`{"headline":"the finding as one sentence","summary":"2-3 sentences","blocks":[...],"for_deck":["3-6 bullets to say in the presentation"],"interview_tip":"one practical tip"}`;
+function prevSummary(upto){return ws.secs.slice(0,upto).map(s=>{const c=ws.c[s.id]?.[L]||ws.c[s.id]?.[L==='ar'?'en':'ar'];return c?`- ${s.en||s.ar}: ${c.headline} | ${c.summary} | key: ${A(c.blocks).filter(b=>b.t==='kpis').flatMap(b=>A(b.items).map(i=>i.label+'='+i.value)).join('; ')}`:''}).filter(Boolean).join('\n')}
+function secPrompt(i){const s=ws.secs[i];return `You are a senior Saudi market access manager coaching a candidate through a business case, one section at a time, in depth. Analyze ONLY this section now: "${s.en} / ${s.ar}". It must answer: ${s.q}
+Teach it: show the calculations step by step (calc blocks), the tables and charts a strong candidate would present, the reasoning and trade-offs, assumptions labelled, and a clear recommendation. Stay consistent with the earlier sections' results below.
+${LANGRULE[L]}
+${METHOD}
+${BLOCKS}
+Return ONLY JSON: ${SEC_SCHEMA}
+=== OVERVIEW ===
+${JSON.stringify(ws.ov[L]||ws.ov.ar||ws.ov.en).slice(0,12000)}
+=== EARLIER SECTIONS ===
+${prevSummary(i)||'none yet'}
+Candidate notes: ${ws.notes||'none'}
+=== CASE ===
+${ws.text||'(see attached images)'}`}
+async function runSec(i){const s=ws.secs[i],id=s.id;setRun(id,true);renderChap(id);document.getElementById('c-'+id)?.scrollIntoView({block:'start'});
+try{const j=await panelAsk(id,secPrompt(i));
+ws.c[id]=ws.c[id]||{};ws.c[id][L]=j;ws.done[id]=1;if(ws.err)delete ws.err[id];save()}
+catch(e){ws.err=ws.err||{};ws.err[id]=errMsg(e)}
+setRun(id,false);renderAll();document.getElementById('c-'+id)?.scrollIntoView({block:'start'})}
+
+/* ---------- panel of models + external bridge ---------- */
+let cfg={panel:true,chair:'anthropic',prov:{anthropic:{on:true,model:PROV.anthropic.def},openai:{on:true,model:PROV.openai.def},gemini:{on:true,model:PROV.gemini.def}}};try{const sv=JSON.parse(localStorage.getItem('cs.cfg')||'{}');cfg=Object.assign(cfg,sv,{prov:Object.assign(cfg.prov,sv.prov||{})})}catch(e){}
+const saveCfg=()=>{try{localStorage.setItem('cs.cfg',JSON.stringify(cfg))}catch(e){}};
+const extOf=id=>{const x=ws.ext?.[id]||{};return [['ChatGPT',x.gpt],['Gemini',x.gem]].filter(e=>e[1]&&e[1].trim().length>20).map(([name,text])=>({name,text:text.slice(0,30000)}))};
+const SYNTH=`You chair an expert panel. Below is the ORIGINAL TASK and several independent DRAFT answers (from different AI models, some pasted by the user from ChatGPT or Gemini in free text). Write the single best answer:
+- follow the ORIGINAL TASK's JSON schema and language rules exactly;
+- take the strongest reasoning, structure and insights from every draft, drop weak or wrong parts;
+- where drafts disagree on a number, recompute it carefully from the case data and show the formula; where they disagree on a judgement, pick the better-argued view;
+- never add case data that is not in the case.
+Add one extra top-level key "panel": {"agreed":["main points all drafts shared"],"disagreed":[{"point":"","resolution":""}],"sources":["which drafts contributed what"]}. Write "panel" in the same language as the answer.`;
+async function panelAsk(id,prompt,{extOnly=false,base=null}={}){
+const ext=extOf(id),models=cfg.panel?avail().map(p=>({id:p,n:PROV[p].n})):[];
+if(!extOnly&&models.length<2&&!ext.length)return ask(prompt,{onText:prog(id),imgs:caseImgs});
+let drafts=[];
+if(extOnly){if(base)drafts.push({name:'Current answer',text:JSON.stringify(base)})}
+else if(models.length<2){drafts.push({name:'Claude',text:JSON.stringify(await ask(prompt,{onText:prog(id),imgs:caseImgs}))})}
+else{const stt={};const show=()=>{progTxt[id]=1;const el=document.getElementById('pr-'+id);if(el)el.textContent=t('drafting')+': '+models.map(m=>`${m.n} ${stt[m.id]||'…'}`).join(' · ')};show();
+const res=await Promise.allSettled(models.map(m=>ask(prompt,{model:m.id,quiet:1,imgs:caseImgs}).then(v=>{stt[m.id]='✓';show();return v},e=>{stt[m.id]='✕';show();throw e})));
+res.forEach((r,k)=>{if(r.status==='fulfilled')drafts.push({name:models[k].n,text:JSON.stringify(r.value)})});
+if(!drafts.length)throw res[0].reason;const fails=res.map((r,k)=>r.status==='rejected'?models[k].n+': '+(r.reason?.message||'error'):'').filter(Boolean);if(fails.length){ws.warn=ws.warn||{};ws.warn[id]=fails.join(' · ')}else if(ws.warn)delete ws.warn[id]}
+drafts=drafts.concat(ext);if(drafts.length===1&&!extOnly)return JSON.parse(drafts[0].text);
+const el=document.getElementById('pr-'+id);if(el)el.textContent=t('synth');
+return ask(`${SYNTH}\n\n=== ORIGINAL TASK ===\n${prompt}\n\n${drafts.map((d,k)=>`=== DRAFT ${k+1}: ${d.name} ===\n${d.text}`).join('\n\n')}`,{onText:prog(id),imgs:caseImgs})}
+function extPrompt(id){const base=id==='ov'?ovPrompt():secPrompt(ws.secs.findIndex(s=>s.id===id));
+return base.replace(/Return ONLY JSON:[^\n]*/,'Answer in well-structured plain text with headings, tables (markdown) and step-by-step calculations. Do not return JSON.').replace(/Use the calc tool for every number\.?/g,'Show every calculation step.').replace(/\(calc blocks\)/g,'').replace(/Blocks you may use[\s\S]*?\{"t":"callout"[^\n]*\n/,'')}
+async function merge(id){setRun(id,true);renderChap(id);const isOv=id==='ov',cur=isOv?ws.ov[L]:ws.c[id]?.[L];
+try{const j=await panelAsk(id,isOv?ovPrompt():secPrompt(ws.secs.findIndex(s=>s.id===id)),{extOnly:!!cur,base:cur});
+if(isOv){ws.ov[L]=j}else{ws.c[id]=ws.c[id]||{};ws.c[id][L]=j;ws.done[id]=1}save()}catch(e){ws.err=ws.err||{};ws.err[id]=errMsg(e)}setRun(id,false);renderAll();document.getElementById('c-'+id)?.scrollIntoView({block:'start'})}
+function bridgeHTML(id){const x=ws.ext?.[id]||{};return `<details class="bridge"${x.gpt||x.gem?' open':''}><summary>${t('bridge')}</summary><p class="note">${t('bridgeS')}</p>
+<div class="row" style="margin-top:0"><button class="btn" data-copy="${id}">${t('copyP')}</button><a class="btn" href="https://chatgpt.com" target="_blank" rel="noopener">ChatGPT ↗</a><a class="btn" href="https://gemini.google.com" target="_blank" rel="noopener">Gemini ↗</a><span class="note" id="cp-${id}"></span></div>
+<details style="margin-top:8px"><summary class="note" style="cursor:pointer">${t('showP')}</summary><textarea readonly class="pv" id="pv-${id}"></textarea></details>
+<div class="ext2"><label>${t('gptA')}<textarea data-ext="${id}" data-k="gpt" placeholder="${t('pasteH')}">${esc(x.gpt||'')}</textarea></label><label>${t('gemA')}<textarea data-ext="${id}" data-k="gem" placeholder="${t('pasteH')}">${esc(x.gem||'')}</textarea></label></div>
+<div class="row"><button class="btn p" data-merge="${id}">${t('merge')}</button></div></details>`}
+function panelNote(p){if(!p||(!A(p.agreed).length&&!A(p.disagreed).length))return'';return `<details class="qa panel-n"><summary>${t('panelN')}</summary><div>${A(p.agreed).length?`<b>${t('agreed')}</b><ul>${A(p.agreed).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${A(p.disagreed).length?`<b>${t('disagreed')}</b><ul>${A(p.disagreed).map(x=>`<li><b>${esc(x.point)}</b>: ${esc(x.resolution)}</li>`).join('')}</ul>`:''}${A(p.sources).length?`<b>${t('srcs')}</b><ul>${A(p.sources).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div></details>`}
+function renderModels(){$('pmode').checked=cfg.panel;const ak=avail();
+$('mlist').innerHTML=Object.entries(PROV).map(([p,v])=>`<div class="prov"><label class="sw" style="border:0;padding-bottom:4px"><input type="checkbox" data-pon="${p}" ${cfg.prov[p]?.on!==false?'checked':''}><span><b>${v.n}</b><small>${keys[p]?(L==='ar'?'المفتاح محفوظ':'Key saved'):(L==='ar'?'ما فيه مفتاح':'No key')}</small></span></label>
+<input type="password" autocomplete="off" data-key="${p}" value="${esc(keys[p]||'')}" placeholder="API key" aria-label="${v.n} API key"><input type="text" data-model="${p}" value="${esc(cfg.prov[p]?.model||v.def)}" aria-label="${v.n} model" class="ltr"><a class="note" href="${v.key}" target="_blank" rel="noopener">${L==='ar'?'وين ألقى المفتاح؟':'Get a key'} ↗</a></div>`).join('')+
+`<label class="lead" style="display:block;margin-top:12px">${L==='ar'?'رئيس اللجنة (يكتب الحل الموحّد)':'Panel chair (writes the merged answer)'}</label><select id="chairS">${Object.entries(PROV).map(([p,v])=>`<option value="${p}" ${chair()===p?'selected':''}>${v.n}</option>`).join('')}</select>`;
+$('model').textContent=ak.length?(cfg.panel&&ak.length>1?ak.map(p=>PROV[p].n).join(' + '):PROV[chair()].n):(L==='ar'?'أضف مفتاح API':'Add an API key');$('nokey').hidden=!!ak.length}
+
+/* ---------- translate ---------- */
+async function translate(kind,id){setRun(id,true);renderChap(id);const src=kind==='ov'?(ws.ov.ar||ws.ov.en):kind==='deck'?(ws.deck.ar||ws.deck.en):(ws.c[id].ar||ws.c[id].en);
+try{const j=await ask(`Translate every human-readable string value in this JSON into ${L==='ar'?'Arabic':'English'}. ${LANGRULE[L]} Keep all keys, numbers, ids and structure exactly. Return ONLY the JSON.\n${JSON.stringify(src)}`,{onText:prog(id)});
+if(kind==='ov')ws.ov[L]=j;else if(kind==='deck')ws.deck[L]=j;else ws.c[id][L]=j;save()}catch(e){ws.err=ws.err||{};ws.err[id]=errMsg(e)}
+setRun(id,false);renderAll()}
+
+/* ---------- progress state ---------- */
+const running={},progTxt={};
+const setRun=(id,on)=>{running[id]=on;if(!on)delete progTxt[id];renderRail()};
+const prog=id=>({text})=>{progTxt[id]=text?.length||0;const el=document.getElementById('pr-'+id);if(el)el.textContent=`${t('writing')} · ${fmt(progTxt[id])} ${t('chars')}`};
+
+/* ---------- formula check ---------- */
+function chk(f,r){try{const s=String(f).replace(/[×xX✕]/g,'*').replace(/[÷]/g,'/').replace(/[−–]/g,'-').replace(/,/g,'');if(/[a-z؀-ۿ]/i.test(s.replace(/e[+-]?\d/gi,'')))return null;const v=evalExpr(s.replace(/=.*$/,''));const n=parseFloat(String(r).replace(/[^0-9.\-]/g,''));if(!isFinite(v)||!isFinite(n))return null;const close=(a,b)=>Math.abs(a-b)<=Math.max(0.01,Math.abs(b)*0.006);
+const scale=/[kK]\b|ألف/.test(r)?1e3:/[mM]\b|مليون/.test(r)?1e6:1;if(close(v,n*scale)||close(v,n)||close(v*100,n))return true;return fmt(v,Math.abs(v)<10?2:0)}catch(e){return null}}
+/* ---------- block renderer ---------- */
+const kindC={ours:'#1240e0',competitor:'#8a94ad',reference:'var(--red)',threshold:'var(--amb)',neutral:'var(--cob2)'};
+function blk(b){const ti=b.title?`<h3>${esc(b.title)}</h3>`:'';switch(b.t){
+case'text':return ti+`<p>${esc(b.body)}</p>`;
+case'list':{const tg=b.ordered?'ol':'ul';return ti+`<${tg}>${A(b.items).map(x=>`<li>${esc(x)}</li>`).join('')}</${tg}>`}
+case'kpis':return ti+`<div class="kp">${A(b.items).map(x=>`<div><b>${esc(x.value)}</b><span>${esc(x.label)}</span></div>`).join('')}</div>`;
+case'calc':return ti+`<div class="calc">${A(b.steps).map(x=>{const v=chk(x.formula,x.result);return `<div><span>${esc(x.label)}</span><code>${esc(x.formula)}</code><b>${esc(x.result)} ${v===true?'<span class="ok" title="verified">✓</span>':v?`<span class="bad" title="recomputed">⚠ ${esc(v)}</span>`:''}</b></div>`}).join('')}</div>`;
+case'table':{const nc=A(b.num).map(Number),cols=A(b.columns);return ti+`<div class="tw"><table${cols.length>3&&!nc.length?' class="stack"':''}><thead><tr>${cols.map((c,i)=>`<th${nc.includes(i)?' style="text-align:end"':''}>${esc(c)}</th>`).join('')}</tr></thead><tbody>${A(b.rows).map(r=>`<tr>${A(r).map((c,i)=>`<td${nc.includes(i)?' class="n"':''}>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+case'bars':{const bs=A(b.bars).filter(x=>isFinite(+x.value)),mx=Math.max(1,...bs.map(x=>Math.abs(+x.value)));return ti+`<div class="hb box">${bs.map(x=>`<div class="r"><span>${esc(x.label)}</span><div class="t" style="width:${(Math.abs(+x.value)/mx*100).toFixed(1)}%;background:${kindC[x.kind]||kindC.neutral}"></div><span class="v">${esc(fmt(+x.value,Math.abs(+x.value)<100&&+x.value%1?1:0))}</span></div>`).join('')}<p class="note">${esc(b.unit)}</p></div>`}
+case'scenarios':return ti+`<div class="tw"><table class="stack"><tbody>${A(b.items).map(x=>`<tr><td><b>${esc(x.name)}</b></td><td><span class="tg ${esc(x.verdict)}">${t(['yes','no','partial'].includes(x.verdict)?x.verdict:'partial')}</span></td><td>${esc(x.detail)}</td></tr>`).join('')}</tbody></table></div>`;
+case'matrix':{const it=A(b.items),lv=[t('low'),t('mid'),t('high')];let m='<div></div>'+lv.map(l=>`<div class="h">${l}</div>`).join('');for(let im=3;im>=1;im--){m+=`<div class="h">${lv[im-1]}</div>`;for(let p=1;p<=3;p++){const sc=im*p,c=sc>=6?'var(--red)':sc>=3?'var(--amb)':'var(--grn)';m+=`<div class="c" style="background:color-mix(in srgb,${c} 15%,transparent)">${it.map((x,i)=>+x.prob===p&&+x.impact===im?`<span class="dt">${i+1}</span>`:'').join('')}</div>`}}
+return ti+`<div class="g2x" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px"><div><div class="mx">${m}</div><p class="note">${t('prob')}</p></div><ol>${it.map(x=>`<li>${esc(x.label)}</li>`).join('')}</ol></div>`}
+case'timeline':return ti+`<ol class="tl">${A(b.items).map(x=>`<li class="${x.milestone?'m':''}"><span class="w">${esc(x.when)}</span><span>${esc(x.what)}</span></li>`).join('')}</ol>`;
+case'steps':return ti+`<ol class="steps">${A(b.items).map(x=>`<li><div><b>${esc(x.title)}</b>${esc(x.detail)}</div></li>`).join('')}</ol>`;
+case'qa':return ti+A(b.items).map(x=>`<details class="qa"><summary>${esc(x.q)}</summary><div>${esc(x.a)}</div></details>`).join('');
+case'callout':return `<div class="call ${esc(b.tone)}">${b.tone==='assume'?`<b>${t('asm')}: </b>`:''}${esc(b.body)}</div>`;
+default:return b.body?`<p>${esc(b.body)}</p>`:''}}
+
+/* ---------- chapters ---------- */
+function chapList(){return [{id:'ov',k:'0',ar:t('overview'),en:t('overview')},...ws.secs.map((s,i)=>({id:s.id,k:String(i+1),ar:s.ar,en:s.en,i})),{id:'deck',k:'▸',ar:T.ar.deck,en:T.en.deck}]}
+const ttl=c=>esc(L==='ar'?(c.ar||c.en):(c.en||c.ar));
+function renderRail(){if(!ws)return;const cl=chapList(),n=ws.secs.length,d=ws.secs.filter(s=>ws.done[s.id]).length;$('pg').style.width=(n?d/n*100:0)+'%';
+$('rail').innerHTML=cl.map(c=>`<li class="${running[c.id]?'run':(c.id==='deck'?ws.deck[L]||ws.deck.ar||ws.deck.en:ws.done[c.id])?'ok':''}"><a href="#c-${c.id}"><span class="d">${running[c.id]?'':esc(c.k)}</span><span>${c.id==='deck'?t('deck'):c.id==='ov'?t('overview'):ttl(c)}</span></a></li>`).join('')}
+function chatHTML(id){const h=A(ws.chat[id]);return `<div class="chat" id="ch-${id}" hidden><div class="msgs" id="ms-${id}"><div class="m a">${t('chatHi')}</div>${h.map(m=>`<div class="m ${m.role==='user'?'u':'a'}">${esc(m.shown||m.content)}</div>`).join('')}</div>
+<div class="qc">${['q1','q2','q3','q4'].map(q=>`<button data-chatq="${id}">${t(q)}</button>`).join('')}</div><div class="cin"><textarea id="ci-${id}" placeholder="${t('ask')}" aria-label="${t('ask')}"></textarea><button class="btn p" data-send="${id}">${t('send')}</button></div></div>`}
+function renderChap(id){const el=document.getElementById('c-'+id);if(!el)return;el.outerHTML=chapHTML(chapList().find(c=>c.id===id));renderRail()}
+function busyHTML(id){return `<div class="empty"><span class="spin"></span>${t('working')}<div class="note" id="pr-${id}" style="margin-top:6px">${progTxt[id]?`${t('writing')} · ${fmt(progTxt[id])} ${t('chars')}`:''}</div></div>`}
+function chapHTML(c){const id=c.id,er=(ws.err?.[id]?`<div class="call warn">${esc(ws.err[id])}</div>`:'')+(ws.warn?.[id]&&!running[id]?`<div class="call assume">${esc(ws.warn[id])}</div>`:'');
+if(id==='ov'){const o=ws.ov[L],other=ws.ov[L==='ar'?'en':'ar'];let body;
+if(running.ov)body=busyHTML('ov');else if(o)body=ovHTML(o);else if(other)body=`<div class="empty"><button class="btn p" data-tr="ov">${t('translate')}</button></div>`;else body=`<div class="empty"><button class="btn p" data-ov>${t('start')}</button></div>`;
+return `<section class="chap" id="c-ov"><div class="chead"><span class="k">0</span><div><h2>${t('overview')}</h2><p>${t('ovS')}</p></div></div>${er}<div class="box">${body}${o&&!running.ov?`${panelNote(o.panel)}<div class="acts"><button class="btn" data-chat="ov">${t('discuss')}</button><button class="btn" data-ov>${t('re')}</button></div>${chatHTML('ov')}`:''}${!running.ov?bridgeHTML('ov'):''}</div></section>`}
+if(id==='deck')return deckHTML(er);
+const s=ws.secs[c.i],cc=ws.c[id]?.[L],oth=ws.c[id]?.[L==='ar'?'en':'ar'],prevDone=ws.secs.slice(0,c.i).every(x=>ws.done[x.id]);let body;
+if(running[id])body=busyHTML(id);else if(cc)body=`<p style="font-size:18px;font-weight:600;margin-top:0">${esc(cc.headline)}</p><p>${esc(cc.summary)}</p>${A(cc.blocks).map(blk).join('')}
+${A(cc.for_deck).length?`<h3>${t('forDeck')}</h3><ul>${A(cc.for_deck).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${cc.interview_tip?`<div class="tip"><b>${t('tip')}</b><span>${esc(cc.interview_tip)}</span></div>`:''}${panelNote(cc.panel)}
+<div class="acts"><button class="btn" data-chat="${id}">${t('discuss')}</button><button class="btn" data-sec="${c.i}">${t('re')}</button>${c.i<ws.secs.length-1?`<a class="btn p" style="display:inline-flex;align-items:center;text-decoration:none" href="#c-${ws.secs[c.i+1].id}" data-goto="${c.i+1}">${t('next')}</a>`:`<a class="btn p" style="display:inline-flex;align-items:center;text-decoration:none" href="#c-deck">${t('build')}</a>`}</div>${chatHTML(id)}`;
+else if(oth)body=`<div class="empty"><button class="btn p" data-tr="sec" data-id="${id}">${t('translate')}</button></div>`;
+else body=`<div class="empty${prevDone?'':' lock'}"><p style="margin-top:0">${esc(s.q)}</p>${prevDone?'':`<p class="note">${t('needPrev')}</p>`}<button class="btn p" data-sec="${c.i}">${t('analyze')}</button></div>`;
+if(!running[id])body+=bridgeHTML(id);
+return `<section class="chap" id="c-${id}"><div class="chead"><span class="k">${c.i+1}</span><div><h2>${ttl(c)}</h2><p>${esc(s.q)}</p></div></div>${er}<div class="box">${body}</div></section>`}
+function ovHTML(o){const dv=o.deliverable||{};return `<p style="font-size:19px;font-weight:600;margin-top:0">${esc(o.title)}</p>
+<h3>${t('what')}</h3><p>${esc(o.one_liner)}</p><ul>${A(o.context).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+<h3>${t('req')}</h3><div class="tw"><table class="stack"><thead><tr><th>${t('task')}</th><th>${t('detail')}</th></tr></thead><tbody>${A(o.required).map((r,i)=>`<tr><td><b>${i+1}. ${esc(r.task)}</b></td><td>${esc(r.detail)}</td></tr>`).join('')}</tbody></table></div>
+<h3>${t('deliv')}</h3><div class="chips">${dv.format?`<span><b>${t('format')}:</b> ${esc(dv.format)}</span>`:''}${dv.duration?`<span><b>${t('dur')}:</b> ${esc(dv.duration)}</span>`:''}${dv.audience?`<span><b>${t('aud')}:</b> ${esc(dv.audience)}</span>`:''}</div>
+${A(o.key_data).length?`<h3>${t('keyData')}</h3><div class="kp">${A(o.key_data).map(x=>`<div><b>${esc(x.value)}</b><span>${esc(x.label)}</span></div>`).join('')}</div>`:''}
+<h3>${t('todo')}</h3><ol class="steps">${A(o.todo).map(x=>`<li><div><b>${esc(x.title)}</b>${esc(x.detail)}</div></li>`).join('')}</ol>
+${A(o.traps).length?`<h3>${t('traps')}</h3>${A(o.traps).map(x=>`<div class="call warn">${esc(x)}</div>`).join('')}`:''}
+${A(o.glossary).length?`<h3>${t('gloss')}</h3><div class="tw"><table class="stack"><thead><tr><th>عربي</th><th>English</th><th>${t('meaning')}</th></tr></thead><tbody>${A(o.glossary).map(g=>`<tr><td>${esc(g.ar)}</td><td class="ltr">${esc(g.en)}</td><td>${esc(g.meaning)}</td></tr>`).join('')}</tbody></table></div>`:''}
+<h3>${t('secPlan')}</h3><ol class="steps">${ws.secs.map(s=>`<li><div><b>${esc(L==='ar'?s.ar:s.en)}</b>${esc(s.q)}</div></li>`).join('')}</ol>
+${ws.secs.length?`<div class="row"><a class="btn p" style="display:inline-flex;align-items:center;text-decoration:none" href="#c-${ws.secs[0].id}" data-goto="0">${t('startS')}</a></div>`:''}`}
+
+/* ---------- deck ---------- */
+const DECK_SCHEMA=`{"title":"","slides":[{"layout":"title|bullets|kpis|table|bars|two|timeline|quote","kicker":"short section label","title":"action title (the message, not the topic)","subtitle":"","bullets":[""],"kpis":[{"label":"","value":""}],"table":{"columns":[""],"rows":[[""]]},"bars":{"unit":"","bars":[{"label":"","value":0,"kind":"ours|competitor|reference|threshold|neutral"}]},"left":{"heading":"","bullets":[""]},"right":{"heading":"","bullets":[""]},"items":[{"when":"","what":"","milestone":true}],"quote":"","notes":"speaker notes: what to say, 60-110 words"}]}`;
+async function runDeck(){const id='deck';setRun(id,true);renderChap(id);
+const all=ws.secs.map(s=>({section:s.en,content:ws.c[s.id]?.[L]||ws.c[s.id]?.ar||ws.c[s.id]?.en||null}));
+try{const j=await ask(`Build the candidate's interview presentation for this case from the completed analysis below. Follow the deliverable (duration, audience) from the overview: for a 30-minute talk aim for 14–18 slides. Storyline: title → executive summary (the answer first) → one or more slides per required task in order → economics (value story, budget impact, cost-effectiveness, VBC) if analyzed → risks → 12-month plan & KPIs → closing ask. Action titles (each title states the message). Use only numbers from the analysis; keep slides light (max 5 bullets, short), put detail in speaker notes. Pick the best layout per slide.
+${LANGRULE[L]}
+Return ONLY JSON: ${DECK_SCHEMA}
+=== OVERVIEW ===
+${JSON.stringify(ws.ov[L]||ws.ov.ar||ws.ov.en).slice(0,10000)}
+=== ANALYSIS ===
+${JSON.stringify(all).slice(0,90000)}`,{onText:prog(id)});
+ws.deck[L]=j;save()}catch(e){ws.err=ws.err||{};ws.err[id]=errMsg(e)}setRun(id,false);renderAll();document.getElementById('c-deck')?.scrollIntoView({block:'start'})}
+function slideHTML(s,i,n){const b=[],K=s.kicker?`<small>${esc(s.kicker)}</small>`:'';
+if(s.layout==='title')return `<div class="sl title"><h5>${esc(s.title)}</h5><p>${esc(s.subtitle||'')}</p><span class="pn" style="color:#fff">${i+1}/${n}</span></div>`;
+if(s.layout==='kpis'&&A(s.kpis).length)b.push(`<div class="sk">${A(s.kpis).slice(0,4).map(k=>`<div><b>${esc(k.value)}</b><span>${esc(k.label)}</span></div>`).join('')}</div>`);
+if(s.layout==='table'&&s.table)b.push(`<table><thead><tr>${A(s.table.columns).map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${A(s.table.rows).slice(0,7).map(r=>`<tr>${A(r).map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`);
+if(s.layout==='bars'&&s.bars){const bs=A(s.bars.bars).filter(x=>isFinite(+x.value)),mx=Math.max(1,...bs.map(x=>Math.abs(+x.value)));b.push(`<div class="hb">${bs.slice(0,8).map(x=>`<div class="r"><span>${esc(x.label)}</span><div class="t" style="width:${(Math.abs(+x.value)/mx*100).toFixed(1)}%;background:${kindC[x.kind]||'#1240e0'}"></div><span class="v">${esc(fmt(+x.value))}</span></div>`).join('')}<div style="font-size:1.2cqw;color:#8a94ad">${esc(s.bars.unit)}</div></div>`)}
+if(s.layout==='two')b.push(`<div class="two">${[s.left,s.right].map(x=>x?`<div><h6>${esc(x.heading)}</h6><ul>${A(x.bullets).map(y=>`<li>${esc(y)}</li>`).join('')}</ul></div>`:'').join('')}</div>`);
+if(s.layout==='timeline')b.push(`<ol class="tl">${A(s.items).slice(0,8).map(x=>`<li class="${x.milestone?'m':''}"><b>${esc(x.when)}</b><span>${esc(x.what)}</span></li>`).join('')}</ol>`);
+if(s.layout==='quote'&&s.quote)b.push(`<p class="quote">«${esc(s.quote)}»</p>`);
+if(A(s.bullets).length&&s.layout!=='two')b.push(`<ul>${A(s.bullets).slice(0,6).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`);
+return `<div class="sl"><span class="strip"></span><div class="sh">${K}<h5>${esc(s.title)}</h5></div><div class="sb">${b.join('')}</div><span class="pn">${i+1}/${n}</span></div>`}
+let cur=0;
+function deckHTML(er){const d=ws.deck[L],oth=ws.deck[L==='ar'?'en':'ar'],all=ws.secs.length&&ws.secs.every(s=>ws.done[s.id]);let body;
+if(running.deck)body=busyHTML('deck');
+else if(d){const sl=A(d.slides);cur=Math.min(cur,sl.length-1);body=`<div class="deckbar"><button class="btn" data-dk="-1">${t('prev')}</button><span class="num" id="dkn">${cur+1} / ${sl.length}</span><button class="btn" data-dk="1">${t('nextS')}</button><span class="sp" style="flex:1"></span><button class="btn" data-full>${t('full')}</button><button class="btn p" data-pptx>${t('pptx')}</button></div>
+<div class="deck" id="deck" tabindex="0" aria-label="${t('deck')}">${sl.map((s,i)=>slideHTML(s,i,sl.length)).join('')}</div><details open><summary style="cursor:pointer;font-weight:600;min-height:40px">${t('notesB')}</summary><div class="notes" id="dnotes">${esc(sl[cur]?.notes||'')}</div></details>
+<div class="acts"><button class="btn" data-deck>${t('rebuild')}</button><button class="btn" data-chat="deck">${t('discuss')}</button></div>${chatHTML('deck')}<div class="stat" id="dst"></div>`}
+else if(oth)body=`<div class="empty"><button class="btn p" data-tr="deck">${t('translate')}</button></div>`;
+else body=`<div class="empty">${all?'':`<p class="note">${t('deckWarn')}</p>`}<button class="btn p" data-deck>${t('build')}</button></div>`;
+return `<section class="chap" id="c-deck"><div class="chead"><span class="k">▸</span><div><h2>${t('deck')}</h2><p>${t('deckS')}</p></div></div>${er}<div class="box">${body}</div></section>`}
+function goSlide(n){const dk=$('deck');if(!dk)return;const sl=A(ws.deck[L]?.slides);cur=Math.max(0,Math.min(sl.length-1,n));dk.children[cur]?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});$('dkn').textContent=`${cur+1} / ${sl.length}`;$('dnotes').textContent=sl[cur]?.notes||''}
+async function pptx(){const d=ws.deck[L],ds=$('dst');try{ds.innerHTML='<span class="spin"></span>';await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.bundle.js');
+const p=new PptxGenJS();p.layout='LAYOUT_WIDE';const rtl=L==='ar',al=rtl?'right':'left',F='Arial',base={fontFace:F,rtlMode:rtl,align:al,color:'0B0D14'};
+A(d.slides).forEach((s,i)=>{const x=p.addSlide();if(s.notes)x.addNotes(s.notes);
+if(s.layout==='title'){x.background={color:'1240E0'};x.addText(s.title||'',{...base,x:.8,y:2.2,w:11.7,h:1.6,fontSize:38,bold:true,color:'FFFFFF'});x.addText(s.subtitle||'',{...base,x:.8,y:3.9,w:11.7,h:.8,fontSize:18,color:'DDE5FF'});return}
+x.addShape(p.ShapeType.rect,{x:0,y:0,w:13.33,h:.08,fill:{color:'1240E0'},line:{color:'1240E0'}});
+if(s.kicker)x.addText(s.kicker,{...base,x:.6,y:.3,w:12.1,h:.35,fontSize:12,bold:true,color:'1240E0'});
+x.addText(s.title||'',{...base,x:.6,y:.62,w:12.1,h:.95,fontSize:24,bold:true,valign:'top'});let y=1.75;
+if(s.layout==='kpis'&&A(s.kpis).length){const k=A(s.kpis).slice(0,4),w=12.1/k.length;k.forEach((q,j)=>{const xx=rtl?.6+(k.length-1-j)*w:.6+j*w;x.addShape(p.ShapeType.roundRect,{x:xx+.05,y,w:w-.15,h:1.35,fill:{color:'EEF2FF'},line:{color:'EEF2FF'},rectRadius:.08});x.addText(String(q.value),{...base,x:xx+.2,y:y+.12,w:w-.45,h:.7,fontSize:26,bold:true,color:'1240E0'});x.addText(String(q.label),{...base,x:xx+.2,y:y+.8,w:w-.45,h:.45,fontSize:12,color:'566079'})});y+=1.6}
+if(s.layout==='table'&&s.table){const cols=A(s.table.columns),rows=A(s.table.rows).slice(0,8),ord=a=>rtl?[...a].reverse():a;x.addTable([ord(cols).map(c=>({text:String(c),options:{bold:true,fill:{color:'EEF2FF'}}})),...rows.map(r=>ord(A(r)).map(c=>String(c)))],{...base,x:.6,y,w:12.1,fontSize:12,border:{type:'solid',color:'DBE1F2',pt:.75},autoPage:false});y+=.45*(rows.length+1)+.2}
+if(s.layout==='bars'&&s.bars){const bs=A(s.bars.bars).filter(q=>isFinite(+q.value)).slice(0,8);x.addChart(p.ChartType.bar,[{name:s.bars.unit||'',labels:bs.map(q=>String(q.label)),values:bs.map(q=>+q.value)}],{x:.6,y,w:A(s.bullets).length?7.4:12.1,h:4.9,barDir:'bar',chartColors:['1240E0'],showValue:true,dataLabelFontSize:10,catAxisLabelFontSize:11,valAxisHidden:true,valGridLine:{style:'none'},catAxisOrientation:rtl?'maxMin':'minMax'});if(A(s.bullets).length){x.addText(A(s.bullets).slice(0,5).map(q=>({text:String(q),options:{bullet:true,breakLine:true}})),{...base,x:rtl?.6:8.2,y,w:4.5,h:4.9,fontSize:14,valign:'top'})}return}
+if(s.layout==='two'){[s.left,s.right].forEach((q,j)=>{if(!q)return;const xx=rtl?(j?.6:6.8):(j?6.8:.6);x.addText(q.heading||'',{...base,x:xx,y,w:5.9,h:.45,fontSize:16,bold:true,color:'1240E0'});x.addText(A(q.bullets).map(z=>({text:String(z),options:{bullet:true,breakLine:true}})),{...base,x:xx,y:y+.5,w:5.9,h:4.3,fontSize:15,valign:'top'})});return}
+if(s.layout==='timeline'){const it=A(s.items).slice(0,8);it.forEach((q,j)=>{x.addText([{text:String(q.when)+'   ',options:{bold:true,color:'1240E0'}},{text:String(q.what)}],{...base,x:.6,y:y+j*.6,w:12.1,h:.55,fontSize:14})});return}
+if(s.layout==='quote'&&s.quote){x.addText('«'+s.quote+'»',{...base,x:.9,y:2.3,w:11.5,h:2.4,fontSize:26,bold:true,color:'1240E0',valign:'middle'});return}
+if(A(s.bullets).length)x.addText(A(s.bullets).slice(0,6).map(q=>({text:String(q),options:{bullet:true,breakLine:true}})),{...base,x:.6,y,w:12.1,h:7.2-y,fontSize:17,valign:'top',paraSpaceAfter:8})});
+const blob=await p.write({outputType:'blob'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(String(d.title||'Case presentation').replace(/[^\p{L}\p{N} _.-]/gu,'').slice(0,60)||'Case')+'.pptx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);ds.textContent=t('dlOk')}catch(e){ds.textContent=e?.code?errMsg(e):t('err')}}
+
+/* ---------- chat ---------- */
+const COACH=`You are a senior Saudi market access coach discussing one part of a business case with a candidate preparing a Market Access Manager interview. ${'{LR}'} Be concise (under ~220 words unless asked), explain the why, double-check arithmetic and show the formula, say plainly when something is an assumption or a weakness, never invent case data. If asked to test, act as the interview panel: one question at a time, wait for the answer, then feedback and a model answer.`;
+const busyC={};
+async function chat(id,q){q=q.trim();if(!q||busyC[id])return;ws.chat[id]=A(ws.chat[id]);const box=$('ms-'+id),add=(c,tx)=>{const d=document.createElement('div');d.className='m '+c;d.textContent=tx;box.appendChild(d);box.scrollTop=1e9;return d};
+add('u',q);$('ci-'+id).value='';const part=id==='ov'?ws.ov[L]:id==='deck'?ws.deck[L]:ws.c[id]?.[L],sec=ws.secs.find(s=>s.id===id);
+const ctx=`=== CASE ===\n${ws.text.slice(0,25000)}\n=== OVERVIEW ===\n${JSON.stringify(ws.ov[L]||ws.ov.ar||{}).slice(0,8000)}\n=== PART BEING DISCUSSED: ${id==='ov'?'Overview':id==='deck'?'Presentation':sec?.en} ===\n${JSON.stringify(part||{}).slice(0,30000)}\n=== OTHER SECTIONS (summary) ===\n${prevSummary(ws.secs.length)}`;
+const hist=ws.chat[id].concat({role:'user',content:q}),msgs=hist.map((m,i)=>({role:m.role,content:i===0?COACH.replace('{LR}',LANGRULE[L])+'\n\n'+ctx+'\n\n=== QUESTION ===\n'+m.content:m.content}));
+const a=add('a','…');busyC[id]=1;try{const tx=await ask(msgs,{json:false,onText:({text})=>{a.textContent=text;box.scrollTop=1e9}});a.textContent=tx;ws.chat[id]=hist.concat({role:'assistant',content:tx});save()}catch(e){a.textContent=errMsg(e)}busyC[id]=0}
+
+/* ---------- rendering & events ---------- */
+function applyLang(){document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';for(const e of document.querySelectorAll('[data-t]'))e.textContent=t(e.dataset.t);for(const e of document.querySelectorAll('[data-tp]'))e.placeholder=t(e.dataset.tp);for(const b of document.querySelectorAll('.lang button'))b.setAttribute('aria-pressed',b.dataset.l===L);if(mApplied)$('model').textContent=(L==='ar'?'النموذج: ':'Model: ')+mApplied}
+function showWS(){$('hero').hidden=!!ws;$('ws').hidden=!ws;$('newcase').hidden=!ws}
+function renderAll(){applyLang();renderModels();showWS();if(!ws)return;$('main').innerHTML=chapList().map(chapHTML).join('');renderRail()}
+document.querySelector('.lang').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;L=b.dataset.l;try{localStorage.setItem('cs.lang',L)}catch(e){}renderAll()});
+$('go').addEventListener('click',()=>{const tx=[caseText.trim(),$('txt').value.trim()].filter(Boolean).join('\n\n');if(!tx&&!caseImgs.length)return say(t('needCase'),1);startCase(tx,$('ctx').value.trim())});
+$('newcase').addEventListener('click',e=>{const b=e.currentTarget;if(b.dataset.c){ws=null;try{localStorage.removeItem('cs.ws')}catch(e){}caseText='';caseImgs=[];$('txt').value='';$('fname').textContent='';say('');delete b.dataset.c;b.textContent=t('newCase');renderAll();scrollTo(0,0)}else{b.dataset.c=1;b.textContent=t('confirmNew').split('؟')[0].split('?')[0]+' ✓';setTimeout(()=>{delete b.dataset.c;b.textContent=t('newCase')},4000)}});
+$('main').addEventListener('input',e=>{const d=e.target.dataset;if('ext'in d){ws.ext=ws.ext||{};ws.ext[d.ext]=ws.ext[d.ext]||{};ws.ext[d.ext][d.k]=e.target.value;save()}});
+$('main').addEventListener('toggle',e=>{const pv=e.target.querySelector?.('.pv');if(pv&&e.target.open)pv.value=extPrompt(pv.id.slice(3))},true);
+$('mbtn').addEventListener('click',()=>{const p=$('mpanel');p.hidden=!p.hidden;$('mbtn').setAttribute('aria-expanded',!p.hidden);renderModels()});$('mclose').addEventListener('click',()=>{$('mpanel').hidden=true;$('mbtn').setAttribute('aria-expanded',false)});
+$('pmode').addEventListener('change',e=>{cfg.panel=e.target.checked;saveCfg();renderModels()});
+$('mlist').addEventListener('change',e=>{const d=e.target.dataset;if(d.pon){cfg.prov[d.pon].on=e.target.checked}else if(d.key){keys[d.key]=e.target.value.trim();saveKeys()}else if(d.model){cfg.prov[d.model].model=e.target.value.trim()||PROV[d.model].def}else if(e.target.id==='chairS'){cfg.chair=e.target.value}saveCfg();renderModels()});
+$('main').addEventListener('click',async e=>{const b=e.target.closest('button,a');if(!b)return;const d=b.dataset;
+if('copy'in d){const o=$('cp-'+d.copy);try{await navigator.clipboard.writeText(extPrompt(d.copy));o.textContent=t('copied')}catch(er){o.textContent=t('copyFail');const pv=$('pv-'+d.copy);pv.value=extPrompt(d.copy);pv.closest('details').open=true;pv.select()}return}
+if('merge'in d){merge(d.merge);return}
+if('ov'in d)runOverview();else if('sec'in d)runSec(+d.sec);else if('deck'in d)runDeck();else if('tr'in d)translate(d.tr,d.tr==='ov'?'ov':d.tr==='deck'?'deck':d.id);
+else if('chat'in d){const c=$('ch-'+d.chat);c.hidden=!c.hidden;b.textContent=c.hidden?t('discuss'):t('hideChat');if(!c.hidden)$('ci-'+d.chat).focus()}
+else if('chatq'in d)chat(d.chatq,b.textContent);else if('send'in d)chat(d.send,$('ci-'+d.send).value);
+else if('dk'in d)goSlide(cur+ +d.dk);else if('full'in d){$('deck')?.children[cur]?.requestFullscreen?.().catch(()=>{})}else if('pptx'in d)pptx();
+else if('goto'in d){const i=+d.goto;if(ws.secs[i]&&!ws.done[ws.secs[i].id]&&!running[ws.secs[i].id]){e.preventDefault();runSec(i)}}});
+$('main').addEventListener('keydown',e=>{if(e.target.matches('textarea[id^="ci-"]')&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();chat(e.target.id.slice(3),e.target.value)}
+if(e.target.id==='deck'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();goSlide(cur+((e.key==='ArrowLeft')===(L==='ar')?1:-1))}});
+document.addEventListener('scrollend',e=>{const dk=$('deck');if(dk&&e.target===dk){const w=dk.clientWidth+16,n=Math.round(Math.abs(dk.scrollLeft)/w);if(n!==cur){cur=n;const sl=A(ws.deck[L]?.slides);$('dkn').textContent=`${cur+1} / ${sl.length}`;$('dnotes').textContent=sl[cur]?.notes||''}}},true);
+renderModels();renderAll();
+}
+</script>
+</body>
+</html>
